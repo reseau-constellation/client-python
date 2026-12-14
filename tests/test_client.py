@@ -72,7 +72,6 @@ async def test_suivre(serveur):
 
 @unittest.skipIf(not VRAI_SERVEUR, "Test uniquement pour le vrai serveur.")
 async def test_suivre_données(serveur):
-    return
     async with ouvrir_client() as client:
         id_bd = await client.bds.créerBd(licence="ODBl-1.0")
         id_tableau = await client.bds.ajouterTableau(id_bd=id_bd)
@@ -84,8 +83,9 @@ async def test_suivre_données(serveur):
         résultat = {}
 
         def f_suivre_données(éléments):
-            print(éléments)
+            print("éléments", éléments)
             if éléments and len(éléments):
+                print("éléments ici", éléments)
                 résultat["données"] = éléments
                 assert éléments[0]["données"][id_col] == 123
                 oublier_données()

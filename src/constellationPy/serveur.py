@@ -65,8 +65,8 @@ def lancer_serveur(
             break
         if message := lire_message(ligne):
             if infos := obtenir_infos(message):
-                break
-    return p, infos
+                return p, infos
+    raise ConnectionError("Erreur de connexion au serveur")
 
 
 type_contexte = TypedDict("type_contexte", {"infos_serveur": Optional[InfosServeur]})

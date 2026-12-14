@@ -209,18 +209,18 @@ class Client(trio.abc.AsyncResource):
         await soimême.connexion.send_message(json.dumps(message, ensure_ascii=False))
 
     async def _appeler_fonction_action(
-        soimême, id_: str, adresse_fonction: List[str], args: Dict[str, Any]
+        soimême, idRequête: str, adresse_fonction: List[str], args: Dict[str, Any]
     ) -> Any:
         message = {
             "type": "action",
-            "idRequête": id_,
+            "idRequête": idRequête,
             "fonction": adresse_fonction,
             "args": args,
         }
         print("_appeler_fonction_action", adresse_fonction)
         await soimême._envoyer_message(message)
         print("On attend le résultat de : ", message)
-        val = await soimême._attendre_message(id_, soimême.canal_réception.clone())
+        val = await soimême._attendre_message(idRequête, soimême.canal_réception.clone())
 
         if val and val["type"] == "action":
             return val["résultat"] if "résultat" in val else None
@@ -236,7 +236,7 @@ class Client(trio.abc.AsyncResource):
 
     async def _appeler_fonction_suivre(
         soimême,
-        id_: str,
+        idRequête: str,
         adresse_fonction: List[str],
         args: Dict[str, any],
         nom_arg_fonction: str,
@@ -252,7 +252,7 @@ class Client(trio.abc.AsyncResource):
 
         message = {
             "type": "suivre",
-            "idRequête": id_,
+            "idRequête": idRequête,
             "fonction": adresse_fonction,
             "args": args,
             "nomArgFonction": nom_arg_fonction,
@@ -270,7 +270,7 @@ class Client(trio.abc.AsyncResource):
                     async for val in canal:
                         val = json.loads(val)
                         print("val", val)
-                        if "idRequête" in val and val["idRequête"] == id_:
+                        if "idRequête" in val and val["idRequête"] == idRequête:
                             if val["type"] == "suivrePrêt":
                                 prêt["statut"] = val
                             elif val["type"] == "suivre":
@@ -288,15 +288,14 @@ class Client(trio.abc.AsyncResource):
         async def f_oublier():
             message_oublier = {
                 "type": "oublier",
-                "idRequête": id_,
+                "idRequête": idRequête,
             }
             await soimême._envoyer_message(message_oublier)
             context.cancel()
 
-        # await trio.sleep(2)
         while not prêt["statut"]:
-            await trio.sleep(0.1)  # C'est laid mais ça fonctionne pour l'instant
-            # await soimême._attendre_message(id_, soimême.canal_réception.clone(), "suivrePrêt")
+            await soimême._attendre_message(idRequête, soimême.canal_réception.clone(), "suivrePrêt")
+
         print(prêt)
         fonctions_retour = prêt["statut"]
         print("fonctions_retour", fonctions_retour)
@@ -305,7 +304,7 @@ class Client(trio.abc.AsyncResource):
             def f_retour(*args_):
                 message_retour = {
                     "type": "retour",
-                    "idRequête": id_,
+                    "idRequête": idRequête,
                     "fonction": nom,
                     "args": args_,
                 }
@@ -321,13 +320,13 @@ class Client(trio.abc.AsyncResource):
             }
         return f_oublier
 
-    async def _attendre_message(soimême, id_: str, canal_réception, type_: Optional[str] = None):
-        print("On attend le message : ", id_)
+    async def _attendre_message(soimême, idRequête: str, canal_réception, type_: Optional[str] = None):
+        print("On attend le message : ", idRequête)
         async with canal_réception:
             async for val in canal_réception:
                 message = json.loads(val)
-                print("On a reçu un message : ", message)
-                if "idRequête" in message and message["idRequête"] == id_:
+                print("On a reçu un message : ", message, message["idRequête"], idRequête)
+                if "idRequête" in message and message["idRequête"] == idRequête:
                     if message["type"] == "erreur":
                         soimême._erreur(message["erreur"])
                     if not type_ or message["type"] == type_:
@@ -349,21 +348,21 @@ class Client(trio.abc.AsyncResource):
 
     async def __call__(soimême, **argsmc: Any) -> Union[Any, Callable[[], None]]:
 
-        id_ = str(uuid4())
+        idRequête = str(uuid4())
         nom_arg_fonction = next((c for c, v in argsmc.items() if callable(v)), None)
         adresse_fonction = [à_chameau(x) for x in soimême._liste_attributs]
         argsmc = {à_chameau(c): v for c, v in argsmc.items()}
 
         if nom_arg_fonction is not None:
             return await soimême._appeler_fonction_suivre(
-                id_,
+                idRequête,
                 adresse_fonction=adresse_fonction,
                 args=argsmc,
                 nom_arg_fonction=nom_arg_fonction,
             )
         else:
             return await soimême._appeler_fonction_action(
-                id_, adresse_fonction=adresse_fonction, args=argsmc
+                idRequête, adresse_fonction=adresse_fonction, args=argsmc
             )
 
     def __getattr__(soimême, item):

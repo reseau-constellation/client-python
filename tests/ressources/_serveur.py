@@ -4,6 +4,7 @@ import sys
 import click
 import trio
 from click_default_group import DefaultGroup
+from pandas.core import flags
 from trio_websocket import serve_websocket, ConnectionClosed, WebSocketConnection
 
 try:
@@ -32,10 +33,10 @@ class Suiveur(object):
         soimême.connexions = {}
         soimême.valeur = None
 
-    async def suivre(soimême, id_, ws):
-        soimême.connexions[id_] = ws
+    async def suivre(soimême, idRequête, ws):
+        soimême.connexions[idRequête] = ws
         await envoyer_message_à_ws(
-            {"type": "suivre", "id": id_, "données": soimême.valeur}, ws
+            {"type": "suivre", "id": idRequête, "données": soimême.valeur}, ws
         )
 
     def oublier(soimême, id):
@@ -43,9 +44,9 @@ class Suiveur(object):
 
     async def changerValeur(soimême, val):
         soimême.valeur = val
-        for id_, ws in soimême.connexions.items():
+        for idRequête, ws in soimême.connexions.items():
             await envoyer_message_à_ws(
-                {"type": "suivre", "id": id_, "données": soimême.valeur}, ws
+                {"type": "suivre", "idRequête": idRequête, "données": soimême.valeur}, ws
             )
 
 
@@ -59,14 +60,14 @@ async def traiter_message(message, ws: WebSocketConnection):
     if type_ == "suivre":
         fonction = tuple(message["fonction"])
         if fonction == ("fonctionSuivi",):
-            await envoyer_message_à_ws({"type": "suivrePrêt", "id": message["id"]}, ws)
-            await suiveur.suivre(message["id"], ws)
+            await envoyer_message_à_ws({"type": "suivrePrêt", "idRequête": message["idRequête"]}, ws)
+            await suiveur.suivre(message["idRequête"], ws)
         else:
             await envoyer_message_à_ws(erreur_fonction_non_définie(message), ws)
 
     elif type_ == "oublier":
-        id_ = message["id"]
-        suiveur.oublier(id_)
+        idRequête = message["idRequête"]
+        suiveur.oublier(idRequête)
     elif type_ == "action":
         fonction = tuple(message["fonction"])
         if fonction == ("compte", "obtIdCompte"):
@@ -74,7 +75,7 @@ async def traiter_message(message, ws: WebSocketConnection):
             await envoyer_message_à_ws(
                 {
                     "type": "action",
-                    "id": message["id"],
+                    "idRequête": message["idRequête"],
                     "résultat": résultat,
                 },
                 ws,
@@ -84,7 +85,7 @@ async def traiter_message(message, ws: WebSocketConnection):
             await envoyer_message_à_ws(
                 {
                     "type": "action",
-                    "id": message["id"],
+                    "idRequête": message["idRequête"],
                     "résultat": résultat,
                 },
                 ws,
@@ -94,7 +95,7 @@ async def traiter_message(message, ws: WebSocketConnection):
             await envoyer_message_à_ws(
                 {
                     "type": "action",
-                    "id": message["id"],
+                    "idRequête": message["idRequête"],
                 },
                 ws,
             )
@@ -104,7 +105,7 @@ async def traiter_message(message, ws: WebSocketConnection):
     else:
         raise {
             "type": "action",
-            "id": message["id"] if "id" in message else None,
+            "idRequête": message["idRequête"] if "idRequête" in message else None,
             "résultat": f"Type `{type_}` inconnu.",
         }
 
@@ -139,8 +140,9 @@ def version():
 
 @cli.command("lancer")
 @click.option("-p", "--port", default=None)
-@click.option("-m", "--mode", default=None)
-def lancer(port, mode):
+@click.option("--mode", default=None)
+@click.option("-m", 'modeMachine', flag_value=True)
+def lancer(port, mode, modeMachine):
     async def main():
         écrire_à_stdout("Initialisation du serveur")
         port_ = port or 5000
@@ -164,7 +166,7 @@ def lancer(port, mode):
                             port_ += 1
                         else:
                             raise e
-            écrire_à_stdout(f"Serveur prêt sur port : {port_}")
+            écrire_à_stdout(f"MESSAGE MACHINE : {json.dumps({'type': 'NŒUD PRÊT', 'port': port_, 'codeSecret': 'très secret'})}")
             sys.stdout.flush()
 
     trio.run(main)
