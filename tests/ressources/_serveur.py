@@ -25,7 +25,7 @@ def erreur_fonction_non_définie(message):
 
 
 async def envoyer_message_à_ws(message, ws: WebSocketConnection):
-    await ws.send_message(json.dumps(message))
+    await ws.send_message(json.dumps(message, ensure_ascii=False))
 
 
 class Suiveur(object):
@@ -36,7 +36,7 @@ class Suiveur(object):
     async def suivre(soimême, idRequête, ws):
         soimême.connexions[idRequête] = ws
         await envoyer_message_à_ws(
-            {"type": "suivre", "id": idRequête, "données": soimême.valeur}, ws
+            {"type": "suivre", "idRequête": idRequête, "données": soimême.valeur}, ws
         )
 
     def oublier(soimême, id):
@@ -166,7 +166,7 @@ def lancer(port, mode, modeMachine):
                             port_ += 1
                         else:
                             raise e
-            écrire_à_stdout(f"MESSAGE MACHINE : {json.dumps({'type': 'NŒUD PRÊT', 'port': port_, 'codeSecret': 'très secret'})}")
+            écrire_à_stdout(f"MESSAGE MACHINE : {json.dumps({'type': 'NŒUD PRÊT', 'port': port_, 'codeSecret': 'très secret'}, ensure_ascii=False)}")
             sys.stdout.flush()
 
     trio.run(main)

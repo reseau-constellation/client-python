@@ -173,21 +173,21 @@ class Client(trio.abc.AsyncResource):
 
                     if type_ == "suivre":
                         m_json["résultat"] = m_json.pop("données")
-                        await canal_envoie.send(json.dumps(m_json))
+                        await canal_envoie.send(json.dumps(m_json, ensure_ascii=False))
 
                     elif type_ == "suivrePrêt":
-                        await canal_envoie.send(json.dumps(m_json))
+                        await canal_envoie.send(json.dumps(m_json, ensure_ascii=False))
 
                     elif type_ == "action":
-                        await canal_envoie.send(json.dumps(m_json))
+                        await canal_envoie.send(json.dumps(m_json, ensure_ascii=False))
 
                     elif type_ == "erreur":
-                        await canal_envoie.send(json.dumps(m_json))
+                        await canal_envoie.send(json.dumps(m_json, ensure_ascii=False))
                         # On rapporte ici uniquement les erreurs génériques (non spécifiques à une requête)
                         if "idRequête" in m_json and soimême.canal_erreurs:
                             m = {"erreur": m_json["erreur"]}
                             print("erreure envoyée : ", m)
-                            await soimême.canal_erreurs.send(json.dumps(m))
+                            await soimême.canal_erreurs.send(json.dumps(m, ensure_ascii=False))
 
                         soimême._erreur(m_json["erreur"])
 
