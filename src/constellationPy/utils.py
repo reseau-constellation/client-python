@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import inspect
 from typing import Any, TypedDict, Dict, List, Callable, Coroutine
 from typing import TYPE_CHECKING
@@ -17,11 +15,11 @@ def à_chameau(text: str) -> str:
     s = s.split()
     if len(text) == 0:
         return text
-    return s[0] + ''.join(i.capitalize() for i in s[1:])
+    return s[0] + "".join(i.capitalize() for i in s[1:])
 
 
 def à_kebab(text: str) -> str:
-    return ''.join(['_' + x.lower() if x.isupper() else x for x in text]).lstrip('_')
+    return "".join(["_" + x.lower() if x.isupper() else x for x in text]).lstrip("_")
 
 
 def fais_rien() -> None:
@@ -33,8 +31,8 @@ async def fais_rien_asynchrone() -> None:
 
 
 async def une_fois(
-        f_suivre: Callable[[Callable[[Any, str], None]], Coroutine],
-        pouponnière: trio.Nursery
+    f_suivre: Callable[[Callable[[Any, str], None]], Coroutine],
+    pouponnière: trio.Nursery,
 ) -> Any:
     canal_envoie, canal_réception = trio.open_memory_channel(0)
 
@@ -54,8 +52,8 @@ async def une_fois(
 
 
 async def une_fois_avec_oublier(
-        f_suivi: Callable[[Callable[[Any], None]], Coroutine[None, None]],
-        pouponnière: trio.Nursery
+    f_suivi: Callable[[Callable[[Any], None]], Coroutine[None, None]],
+    pouponnière: trio.Nursery,
 ) -> Any:
     async def f_async(f, task_status=trio.TASK_STATUS_IGNORED):
         with trio.CancelScope() as _context:

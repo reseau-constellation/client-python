@@ -1,8 +1,8 @@
 import os
 
-VRAI_SERVEUR = os.getenv('VRAI_SERVEUR')
+VRAI_SERVEUR = os.getenv("VRAI_SERVEUR")
 if VRAI_SERVEUR:
-    from constellationPy.serveur import Serveur
+    from src.constellationPy import Serveur
 else:
     from .ressources.faux_serveur import Serveur
 

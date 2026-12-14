@@ -1,7 +1,7 @@
 import os
 import sys
 
-from constellationPy.serveur import Serveur as ServeurOriginal
+from src.constellationPy import Serveur as ServeurOriginal
 
 dir_serveur = os.path.join(os.path.split(__file__)[0], "_serveur.py")
 
@@ -12,4 +12,6 @@ class Serveur(ServeurOriginal):
     """
 
     def __init__(soimême, port=None, **_argsmc):
-        super().__init__(port=port, autoinstaller=False, exe=[sys.executable, dir_serveur])
+        super().__init__(
+            port=port, autoinstaller=False, exe=[sys.executable, dir_serveur]
+        )

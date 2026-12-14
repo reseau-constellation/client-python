@@ -54,12 +54,12 @@ serveur une fois que vous aurez terminé avec. **Cette syntaxe permettra aussi a
 automatiquement le port auquel il devra se connecter.**
 
 ```python
-from constellationPy import Serveur, ClientSync
+from src.constellationPy import Serveur, ClientSync
 
 with Serveur():
-    client = ClientSync()
-    données = client.appelerUneFonction()
-    ...
+  client = ClientSync()
+  données = client.appelerUneFonction()
+  ...
 
 ```
 
@@ -83,7 +83,7 @@ Note : pour installer Constellation pour la première fois, faites rouler le cod
 fois sur votre ordinateur :
 
 ```python
-from constellationPy import mettre_constellation_à_jour
+from src.constellationPy import mettre_constellation_à_jour
 
 mettre_constellation_à_jour()
 ```
@@ -99,7 +99,7 @@ vous donnera le numéro du port libre qu'elle aura trouvé.
 Vu que vous avez déjà lancé votre propre serveur Constellation, vous devrez spécifier le port manuellement dans le client :
 
 ```python
-from constellationPy import ClientSync
+from src.constellationPy import ClientSync
 
 client = ClientSync(port=5001)
 ...
@@ -117,27 +117,27 @@ d'application) [Constellation](https://github.com/reseau-constellation/ipa) sont
 ou bien chameau (`maFonction`, style JavaScript)*. À titre d'exemple :
 
 ```python
-from constellationPy import ClientSync, Serveur
+from src.constellationPy import ClientSync, Serveur
 
 with Serveur():
-    client = ClientSync()
+  client = ClientSync()
 
-    résultatChameau = client.obtIdOrbite()
-    résultat_kebab = client.obt_id_orbite()
+  résultatChameau = client.obtIdOrbite()
+  résultat_kebab = client.obt_id_orbite()
 
-    print(résultatChameau == résultat_kebab)
+  print(résultatChameau == résultat_kebab)
 ```
 
 Vous pouvez également accéder les sous-objets de Constellation (`profil`, `bds`, `tableaux`, et ainsi de suite) :
 
 ```python
-from constellationPy import ClientSync, Serveur
+from src.constellationPy import ClientSync, Serveur
 
 with Serveur():
-    client = ClientSync()
+  client = ClientSync()
 
-    client.profil.sauvegarder_nom(langue="fr", nom="moi !")
-    client.bds.créer_bd(licence="ODbl-1.0")
+  client.profil.sauvegarder_nom(langue="fr", nom="moi !")
+  client.bds.créer_bd(licence="ODbl-1.0")
 
 ```
 
@@ -147,13 +147,13 @@ L'IPA du client Python vous offre aussi quelques fonctions plus commodes qui n'e
 Constellation :
 
 ```python
-from constellationPy import ClientSync, Serveur
+from src.constellationPy import ClientSync, Serveur
 
 id_tableau = "/orbitdb/zdpu..."
 
 with Serveur():
-    client = ClientSync()
-    données = client.obt_données_tableau(id_tableau=id_tableau)
+  client = ClientSync()
+  données = client.obt_données_tableau(id_tableau=id_tableau)
 ```
 
 **Quelques points importants**
@@ -192,13 +192,13 @@ const données = await client.tableaux.suivreDonnées({idTableau: id_tableau, f:
 Ici, en Python, nous ferons ainsi :
 
 ```python
-from constellationPy import ClientSync, Serveur, fais_rien
+from src.constellationPy import ClientSync, Serveur, fais_rien
 
 id_tableau = "/orbitdb/zdpu..."
 with Serveur():
-    client = ClientSync()
+  client = ClientSync()
 
-    mes_données = client.tableaux.suivre_données(id_tableau=id_tableau, f=fais_rien)
+  mes_données = client.tableaux.suivre_données(id_tableau=id_tableau, f=fais_rien)
 ```
 
 ### IPA asynchrone
@@ -209,17 +209,17 @@ synchrone, mais dois être invoqué dans un bloc `async with ouvrir_client() as 
 ```python
 import trio
 
-from constellationPy import Serveur, ouvrir_client
+from src.constellationPy import Serveur, ouvrir_client
 
 id_tableau = "/orbitdb/zdpu..."
 
 
 async def principale():
-    with Serveur():
-        async with ouvrir_client() as client:
-            données = await client.obt_données_tableau(id_tableau=id_tableau)
-            print(données)
-            ...
+  with Serveur():
+    async with ouvrir_client() as client:
+      données = await client.obt_données_tableau(id_tableau=id_tableau)
+      print(données)
+      ...
 
 
 trio.run(principale)
@@ -233,20 +233,20 @@ les appeler avec une fonction qui sera invoquée à chaque fois que le résultat
 ```python
 import trio
 
-from constellationPy import Serveur, ouvrir_client
+from src.constellationPy import Serveur, ouvrir_client
 
 id_tableau = "/orbitdb/zdpu..."
 
 
 async def principale():
-    with Serveur():
-        async with ouvrir_client() as client:
-            # Suivre les données du réseau pour 15 secondes, et imprimer les résultats au fur et à mesure
-            # qu'ils nous parviennent du réseau
-            oublier_données = await client.tableaux.suivre_données(id_tableau=id_tableau, f=print)
-            await trio.sleep(15)
+  with Serveur():
+    async with ouvrir_client() as client:
+      # Suivre les données du réseau pour 15 secondes, et imprimer les résultats au fur et à mesure
+      # qu'ils nous parviennent du réseau
+      oublier_données = await client.tableaux.suivre_données(id_tableau=id_tableau, f=print)
+      await trio.sleep(15)
 
-            oublier_données()  # Maintenant on ne recevra plus les mises à jour des données
+      oublier_données()  # Maintenant on ne recevra plus les mises à jour des données
 
 
 trio.run(principale)
@@ -259,24 +259,24 @@ vous permet de faire justement cela :
 ```python
 import trio
 
-from constellationPy import Serveur, ouvrir_client, une_fois
+from src.constellationPy import Serveur, ouvrir_client, une_fois
 
 id_tableau = "/orbitdb/zdpu..."
 
 
 async def principale():
-    with Serveur():
-        async with ouvrir_client() as client:
-            # On doit définir une fonction auxiliaire qui ne prend que la fonction de suivi
-            # en tant qu'argument
-            async def f_données(f):
-                return await client.tableaux.suivre_données(id_tableau=id_tableau, f=f)
+  with Serveur():
+    async with ouvrir_client() as client:
+      # On doit définir une fonction auxiliaire qui ne prend que la fonction de suivi
+      # en tant qu'argument
+      async def f_données(f):
+        return await client.tableaux.suivre_données(id_tableau=id_tableau, f=f)
 
-            # La fonction `une_fois` appellera `f_données`, attendra le premier résultat,
-            # et nous renverra celui-ci.
-            données = await une_fois(f_données, client)
+      # La fonction `une_fois` appellera `f_données`, attendra le premier résultat,
+      # et nous renverra celui-ci.
+      données = await une_fois(f_données, client)
 
-            return données
+      return données
 
 
 mes_données = trio.run(principale)
@@ -291,28 +291,28 @@ directement.
 
 ```python
 import trio
-from constellationPy import Client
+from src.constellationPy import Client
 
 résultats = {}
 
 
 async def coroutine1(client):
-    données = await client.appelerUneFonction()
-    résultats["1"] = données
+  données = await client.appelerUneFonction()
+  résultats["1"] = données
 
 
 async def coroutine2(client):
-    données = await client.appelerUneFonction()
-    résultats["2"] = données
+  données = await client.appelerUneFonction()
+  résultats["2"] = données
 
 
 async def principale():
-    async with trio.open_nursery() as pouponnière:
-        async with Client(pouponnière) as client:
-            await client.connecter()  # À ne pas oublier ! Sinon je ne suis pas responsable.
+  async with trio.open_nursery() as pouponnière:
+    async with Client(pouponnière) as client:
+      await client.connecter()  # À ne pas oublier ! Sinon je ne suis pas responsable.
 
-            pouponnière.start_soon(coroutine1, client)
-            pouponnière.start_soon(coroutine2, client)
+      pouponnière.start_soon(coroutine1, client)
+      pouponnière.start_soon(coroutine2, client)
 
 
 trio.run(principale)
@@ -326,33 +326,33 @@ de `trio` pour communiquer entre les coroutines :
 
 ```python
 import trio
-from constellationPy import Client
+from src.constellationPy import Client
 
 id_tableau = "/orbitdb/zdpu..."
 
 
 async def coroutine_constellation(pouponnière, canal_envoie):
-    async with Client(pouponnière) as client:
-        await client.connecter()  # À ne pas oublier ! Sinon je ne suis pas responsable.
+  async with Client(pouponnière) as client:
+    await client.connecter()  # À ne pas oublier ! Sinon je ne suis pas responsable.
 
-        données = await client.obt_données_tableau(id_tableau=id_tableau)
+    données = await client.obt_données_tableau(id_tableau=id_tableau)
 
-        async with canal_envoie:
-            await canal_envoie.send(données)
+    async with canal_envoie:
+      await canal_envoie.send(données)
 
 
 async def une_autre_coroutine(canal_réception):
-    async with canal_réception:
-        async for message in canal_réception:
-            print(message)  # En réalité, faire quelque chose d'asynchrone, comme écrire au disque
+  async with canal_réception:
+    async for message in canal_réception:
+      print(message)  # En réalité, faire quelque chose d'asynchrone, comme écrire au disque
 
 
 async def principale():
-    async with trio.open_nursery() as pouponnière:
-        canal_envoie, canal_réception = trio.open_memory_channel(0)
+  async with trio.open_nursery() as pouponnière:
+    canal_envoie, canal_réception = trio.open_memory_channel(0)
 
-        pouponnière.start_soon(coroutine_constellation, pouponnière, canal_envoie)
-        pouponnière.start_soon(une_autre_coroutine, canal_réception)
+    pouponnière.start_soon(coroutine_constellation, pouponnière, canal_envoie)
+    pouponnière.start_soon(une_autre_coroutine, canal_réception)
 
 
 trio.run(principale)
@@ -368,29 +368,29 @@ l'exécution du logiciel.
 ```python
 import trio
 
-from constellationPy import Serveur, Client
+from src.constellationPy import Serveur, Client
 
 
 async def coroutine_client(pouponnière, canal_envoie_erreur):
-    async with canal_envoie_erreur:
-        async with Client(pouponnière) as client:
-            await client.connecter(canal_envoie_erreur)  # À ne pas oublier ! Sinon je ne suis pas responsable.
-            # Faire quelque chose avec le client
+  async with canal_envoie_erreur:
+    async with Client(pouponnière) as client:
+      await client.connecter(canal_envoie_erreur)  # À ne pas oublier ! Sinon je ne suis pas responsable.
+      # Faire quelque chose avec le client
 
 
 async def coroutine_erreurs(canal_reçoie_erreurs):
-    async with canal_reçoie_erreurs:
-        async for erreur in canal_reçoie_erreurs:
-            print(erreur)  # Ou écrire à un fichier journal sur le disque...
+  async with canal_reçoie_erreurs:
+    async for erreur in canal_reçoie_erreurs:
+      print(erreur)  # Ou écrire à un fichier journal sur le disque...
 
 
 async def principale():
-    with Serveur():
-        async with trio.open_nursery() as pouponnière:
-            canal_envoie_erreur, canal_reçoie_erreur = trio.open_memory_channel(0)
+  with Serveur():
+    async with trio.open_nursery() as pouponnière:
+      canal_envoie_erreur, canal_reçoie_erreur = trio.open_memory_channel(0)
 
-            pouponnière.start_soon(coroutine_client, pouponnière, canal_envoie_erreur)
-            pouponnière.start_soon(coroutine_erreurs, canal_reçoie_erreur)
+      pouponnière.start_soon(coroutine_client, pouponnière, canal_envoie_erreur)
+      pouponnière.start_soon(coroutine_erreurs, canal_reçoie_erreur)
 
 
 trio.run(principale)
