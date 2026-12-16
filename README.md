@@ -1,8 +1,8 @@
 # ConstellationPy
 
-Cette librarie offre un client [Constellation](https://reseau-constellation.github.io/constellation)
-pour Python. Elle fonctionne en lançant
-un [serveur ws Constellation](https://github.com/reseau-constellation/serveur-ws)
+Cette librarie offre un client [Constellation](https://réseau-constellation.ca)
+pour Python. Elle fonctionne en lançant un 
+[serveur ws Constellation](https://github.com/reseau-constellation/serveur-ws)
 local, avec lequel elle gère ensuite la communication par websocket.
 
 ## Installation
