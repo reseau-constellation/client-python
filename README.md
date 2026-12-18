@@ -5,6 +5,8 @@ pour Python. Elle fonctionne en lançant un
 [serveur ws Constellation](https://github.com/reseau-constellation/serveur-ws)
 local, avec lequel elle gère ensuite la communication par websocket.
 
+[![Tests](https://github.com/reseau-constellation/client-python/actions/workflows/test.yaml/badge.svg)](https://github.com/reseau-constellation/client-python/actions/workflows/test.yaml)
+
 ## Installation
 
 Vous pouvez installer ConstellationPy avec `poetry` :
