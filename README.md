@@ -172,7 +172,7 @@ with Serveur():
 * Vous vous demandez où trouver tous ces drôles de « id tableau » pour les bases de données qui vous intéressent ? Il
   s'agit de l'identifiant unique d'un tableau ou d'une base de données, que vous pouvez récupérer lorsque vous créez la
   base de données, ou bien visuellement avec
-  l'[appli Constellation](https://reseau-constellation.github.io/constellation)
+  l'[appli Constellation](https://appli.réseau-constellation.ca)
   (recherchez l'icône lien 🔗).
 
 #### Fonctions de suivi
